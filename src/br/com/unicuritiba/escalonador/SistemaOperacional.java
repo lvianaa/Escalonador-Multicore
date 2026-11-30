@@ -226,10 +226,13 @@ public class SistemaOperacional {
 
     /** Garante as regras do enunciado: um processo nunca roda nos dois núcleos ao mesmo tempo. */
     private void verificarInvariantes() {
-        Processo a = nucleos[0].getAtual();
-        Processo b = nucleos[1].getAtual();
-        if (a != null && a == b) {
-            throw new IllegalStateException("Processo " + a.id + " nos dois núcleos ao mesmo tempo!");
+        for (int i = 0; i < nucleos.length; i++) {
+            for (int j = i + 1; j < nucleos.length; j++) {
+                Processo a = nucleos[i].getAtual();
+                if (a != null && a == nucleos[j].getAtual()) {
+                    throw new IllegalStateException("Processo " + a.id + " em dois núcleos ao mesmo tempo!");
+                }
+            }
         }
         if (getAdmitidosAtivos() > cfg.limiteAdmitidos) {
             throw new IllegalStateException("Limite de admitidos excedido");

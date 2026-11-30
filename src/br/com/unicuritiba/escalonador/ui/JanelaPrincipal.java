@@ -87,7 +87,13 @@ public class JanelaPrincipal extends JFrame {
     // exibição
     private final JLabel lbRelogio = new JLabel("t = 0");
     private final JLabel lbStatus = new JLabel(" ");
-    private final PainelNucleo[] paineisNucleo = {new PainelNucleo("CPU 1"), new PainelNucleo("CPU 2")};
+    private final PainelNucleo[] paineisNucleo = criarPaineisNucleo();
+
+    private static PainelNucleo[] criarPaineisNucleo() {
+        PainelNucleo[] v = new PainelNucleo[SistemaOperacional.NUM_NUCLEOS];
+        for (int i = 0; i < v.length; i++) v[i] = new PainelNucleo("CPU " + (i + 1));
+        return v;
+    }
     private final DefaultTableModel mExterna = modelo("ID", "Chegada", "Exec.", "Prio.", "Espera", "Escore");
     private final DefaultTableModel mProntos = modelo("ID", "Prio.", "Restante", "Exec.", "Espera", "Escore");
     private final DefaultTableModel mFinalizados = modelo("ID", "Chegada", "Exec.", "Prio.", "Fim", "Conclusão", "Espera");
@@ -215,10 +221,9 @@ public class JanelaPrincipal extends JFrame {
 
     private Component montarCentro() {
         // linha das CPUs
-        JPanel cpus = new JPanel(new GridLayout(1, 2, 8, 0));
+        JPanel cpus = new JPanel(new GridLayout(1, paineisNucleo.length, 8, 0));
         cpus.setOpaque(false);
-        cpus.add(paineisNucleo[0]);
-        cpus.add(paineisNucleo[1]);
+        for (PainelNucleo pn : paineisNucleo) cpus.add(pn);
         cpus.setPreferredSize(new Dimension(600, 170));
 
         // filas
@@ -549,8 +554,7 @@ public class JanelaPrincipal extends JFrame {
         ind(c, "Espera máxima", String.valueOf(m.esperaMaxima));
 
         secao(c, "Núcleos");
-        ind(c, "Utilização CPU 1", pct(m.utilizacao[0]));
-        ind(c, "Utilização CPU 2", pct(m.utilizacao[1]));
+        for (int i = 0; i < m.utilizacao.length; i++) ind(c, "Utilização CPU " + (i + 1), pct(m.utilizacao[i]));
         ind(c, "Trocas de contexto", String.valueOf(m.despachos));
         ind(c, "Fins de quantum", String.valueOf(m.preempcoes));
 

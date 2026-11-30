@@ -75,13 +75,15 @@ public class Experimentos {
         Nucleo[] ns = so.getNucleos();
         int tamanho = ns[0].getIdsLinhaDoTempo().size();
         for (int t = 0; t < tamanho; t++) {
-            String a = ns[0].getIdsLinhaDoTempo().get(t);
-            String b = ns[1].getIdsLinhaDoTempo().get(t);
-            if (a != null && a.equals(b)) {
-                throw new IllegalStateException(a + " executou nos dois núcleos em t=" + t);
+            java.util.Set<String> noInstante = new java.util.HashSet<>();
+            for (Nucleo n : ns) {
+                String id = n.getIdsLinhaDoTempo().get(t);
+                if (id == null) continue;
+                if (!noInstante.add(id)) {
+                    throw new IllegalStateException(id + " executou em dois núcleos em t=" + t);
+                }
+                cpuPorProcesso.merge(id, 1, Integer::sum);
             }
-            if (a != null) cpuPorProcesso.merge(a, 1, Integer::sum);
-            if (b != null) cpuPorProcesso.merge(b, 1, Integer::sum);
         }
         for (Processo p : so.getTodos()) {
             int recebido = cpuPorProcesso.getOrDefault(p.id, 0);

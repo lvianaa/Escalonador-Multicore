@@ -40,6 +40,7 @@ Alterações que pedem código (todas em poucos lugares):
 | Mudar a fórmula do escore (ex.: considerar o tempo de execução total em vez do restante) | Método `escore` de `estrategia/EscoreAdaptativo` (ex.: trocar `p.getRestante()` por `p.execucao`) |
 | Mudar a regra de desempate | Método `compara` de `estrategia/EscoreAdaptativo` |
 | Processo que esgota o quantum perde prioridade (ex.: +1 no escore por preempção) | Em `EscoreAdaptativo.escore`, somar `p.preempcoes` multiplicado por um peso |
+| Usar 3 núcleos em vez de 2 | `SistemaOperacional.NUM_NUCLEOS = 3` (a interface, o Gantt e a validação se ajustam sozinhos) |
 | Sempre mandar para a CPU 1 primeiro (sem balanceamento) | Em `SistemaOperacional.preparar`, trocar a ordenação de `livres` para ordenar só por `indice` |
 | Desligar a afinidade | Em `SistemaOperacional.preparar`, remover o bloco "(a) afinidade" |
 | Criar outra estratégia | Nova classe implementando `estrategia/Estrategia`, registrar o nome em `Estrategias.NOMES` e em `Estrategias.criar` |
