@@ -120,16 +120,16 @@ public class EscoreAdaptativo implements Estrategia {
     // só passa para o próximo se o anterior empatou.
     // ==================================================================
     private int compara(Processo a, double ea, Processo b, double eb, Nucleo nucleo) {
-        if (Math.abs(ea - eb) > 1e-9) return Double.compare(ea, eb);    // 0) menor escore vence
+        if (Math.abs(ea - eb) > 1e-9) return Double.compare(ea, eb);    // seleção: menor escore vence
         int c = Integer.compare(cfg.nivelPrioridade(a.prioridade), cfg.nivelPrioridade(b.prioridade));
-        if (c != 0) return c;                                            // 1) maior prioridade
+        if (c != 0) return c;                                            // desempate 1: maior prioridade
         c = Integer.compare(a.getRestante(), b.getRestante());
-        if (c != 0) return c;                                            // 2) menor tempo restante
+        if (c != 0) return c;                                            // desempate 2: menor tempo restante
         boolean afA = a.getUltimoNucleo() == nucleo.indice;
         boolean afB = b.getUltimoNucleo() == nucleo.indice;
-        if (afA != afB) return afA ? -1 : 1;                             // 3) já estava nesta CPU (afinidade)
+        if (afA != afB) return afA ? -1 : 1;                             // desempate 3: já estava nesta CPU (afinidade)
         c = Integer.compare(a.chegada, b.chegada);
-        if (c != 0) return c;                                            // 4) chegou antes
-        return Integer.compare(a.numero, b.numero);                      // 5) menor número (P3 antes de P7)
+        if (c != 0) return c;                                            // desempate 4: chegou antes
+        return Integer.compare(a.numero, b.numero);                      // desempate 5: menor número (P3 antes de P7)
     }
 }
