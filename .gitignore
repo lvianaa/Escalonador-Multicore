@@ -1,0 +1,10 @@
+bin/
+out/
+*.class
+fontes.txt
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
