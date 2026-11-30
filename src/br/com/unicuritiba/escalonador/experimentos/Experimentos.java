@@ -22,6 +22,10 @@ import br.com.unicuritiba.escalonador.estrategia.Estrategias;
  * Roda os quatro cenários pedidos (baixa, moderada, alta demanda e picos) com
  * os mesmos parâmetros e semente, para cada estratégia, e grava os resultados.
  */
+// EXPLICAÇÃO: é o que roda quando se clica em "Rodar experimentos".
+// Para cada cenário (4) e cada estratégia (3), roda a simulação inteira,
+// confere se está tudo certo (validar) e guarda os indicadores.
+// Também grava os arquivos da pasta resultados/ (CSV e Markdown).
 public class Experimentos {
 
     public static final String[][] CENARIOS = {
@@ -45,6 +49,7 @@ public class Experimentos {
         }
     }
 
+    // Roda os 4 cenários × 3 estratégias = 12 simulações completas.
     public static List<Resultado> rodar(Configuracao base) {
         List<Resultado> res = new ArrayList<>();
         for (String[] c : CENARIOS) {
@@ -67,6 +72,8 @@ public class Experimentos {
      * exatamente o seu tempo de execução em CPU e nenhum instante teve o mesmo
      * processo nos dois núcleos.
      */
+    // VALIDAÇÃO AUTOMÁTICA (prova de que a simulação está correta):
+    // confere, instante por instante, a linha do tempo de cada CPU.
     public static void validar(SistemaOperacional so) {
         if (so.getFinalizados().size() != so.getTodos().size()) {
             throw new IllegalStateException("Nem todos os processos foram finalizados");
@@ -106,6 +113,7 @@ public class Experimentos {
         return String.format(Locale.US, "%.1f%%", v * 100);
     }
 
+    // Monta o arquivo resultados.csv (abre no Excel).
     public static String csv(List<Resultado> rs) {
         StringBuilder sb = new StringBuilder();
         sb.append("cenario,perfil,estrategia,gerados,admitidos,finalizados,aguardando_admissao_fim,"
@@ -135,6 +143,7 @@ public class Experimentos {
         return sb.toString();
     }
 
+    // Monta o arquivo resultados.md (as tabelas usadas na documentação).
     public static String markdown(List<Resultado> rs, Configuracao base) {
         StringBuilder sb = new StringBuilder();
         sb.append("# Resultados dos experimentos\n\n");
@@ -186,6 +195,8 @@ public class Experimentos {
     }
 
     /** Sensibilidade do Escore Adaptativo a pesos e ao limite de admitidos. */
+    // Testa variações dos pesos e do limite (um de cada vez) para justificar
+    // os valores escolhidos. Vira a seção "Sensibilidade" do resultados.md.
     public static String sensibilidade(Configuracao base) {
         StringBuilder sb = new StringBuilder();
         sb.append("## Sensibilidade do Escore Adaptativo\n\n");
@@ -238,6 +249,7 @@ public class Experimentos {
         sb.append('\n');
     }
 
+    // Grava os arquivos na pasta resultados/.
     public static void salvar(List<Resultado> rs, Configuracao base, Path pasta) throws IOException {
         Files.createDirectories(pasta);
         Files.write(pasta.resolve("resultados.csv"), csv(rs).getBytes(StandardCharsets.UTF_8));
@@ -246,6 +258,7 @@ public class Experimentos {
     }
 
     /** Uso: java -cp bin br.com.unicuritiba.escalonador.experimentos.Experimentos [pasta] */
+    // Usado pelo "executar.bat --experimentos" (sem abrir a janela).
     public static void main(String[] args) throws IOException {
         Configuracao base = new Configuracao();
         List<Resultado> rs = rodar(base);

@@ -30,6 +30,8 @@ public class PrioridadeEstatica implements Estrategia {
 
     @Override
     public Processo selecionar(List<Processo> prontos, Nucleo nucleo, int instante) {
+        // Percorre a fila e fica com o de prioridade mais alta (menor nível).
+        // Como usa "<" e não "<=", em caso de empate fica o primeiro da fila.
         Processo melhor = null;
         for (Processo p : prontos) {
             if (melhor == null

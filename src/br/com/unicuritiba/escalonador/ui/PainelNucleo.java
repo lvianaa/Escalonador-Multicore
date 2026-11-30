@@ -15,6 +15,8 @@ import br.com.unicuritiba.escalonador.Nucleo;
 import br.com.unicuritiba.escalonador.Processo;
 
 /** Cartão que mostra o estado de um núcleo. */
+// EXPLICAÇÃO: é o quadro de cada CPU na tela (CPU 1 e CPU 2): mostra o
+// processo em execução, o tempo restante, o quantum usado e a utilização.
 class PainelNucleo extends JPanel {
 
     private final JLabel titulo = new JLabel();
@@ -58,6 +60,7 @@ class PainelNucleo extends JPanel {
         add(barras, BorderLayout.SOUTH);
     }
 
+    // Atualiza o quadro com o estado atual da CPU (chamado a cada passo).
     void atualizar(Nucleo n, int relogio) {
         double u = relogio == 0 ? 0 : 100.0 * n.getTempoOcupado() / relogio;
         uso.setText(String.format("utilização %.1f%%", u));

@@ -16,6 +16,9 @@ import br.com.unicuritiba.escalonador.SistemaOperacional;
  * Gera um rastro instante a instante (evidência do funcionamento dos dois núcleos).
  * Uso: java -cp bin br.com.unicuritiba.escalonador.experimentos.Rastro [perfil] [instantes] [arquivo]
  */
+// EXPLICAÇÃO: gera o arquivo resultados/rastro_moderate.txt, que mostra, linha a
+// linha, o que cada CPU executou em cada instante. É uma das evidências de que
+// os dois núcleos funcionam ao mesmo tempo.
 public class Rastro {
 
     public static void main(String[] args) throws IOException {
@@ -45,6 +48,7 @@ public class Rastro {
         System.out.println("Rastro gravado em " + saida.toAbsolutePath());
     }
 
+    // Texto de uma CPU no rastro: "P3 r=10 q=0" = processo, restante e quantum usado.
     private static String cpu(Nucleo n) {
         Processo p = n.getAtual();
         return p == null ? "(ociosa)" : p.id + " r=" + p.getRestante() + " q=" + p.getQuantumUsado();

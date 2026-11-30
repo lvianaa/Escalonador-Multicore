@@ -15,6 +15,8 @@ import br.com.unicuritiba.escalonador.Nucleo;
 import br.com.unicuritiba.escalonador.SistemaOperacional;
 
 /** Gráfico de Gantt: uma faixa por núcleo, um bloco por instante de tempo. */
+// EXPLICAÇÃO: desenha o gráfico de Gantt (a linha do tempo de cada CPU).
+// Cada coluna é uma unidade de tempo e cada cor é um processo.
 class PainelLinhaDoTempo extends JPanel {
 
     private static final int MARGEM_ESQ = 64;
@@ -61,6 +63,7 @@ class PainelLinhaDoTempo extends JPanel {
     }
 
     @Override
+    // Texto que aparece ao passar o mouse sobre o Gantt (qual processo e qual instante).
     public String getToolTipText(MouseEvent e) {
         if (so == null) return null;
         int t = (e.getX() - MARGEM_ESQ) / larguraUnidade;
@@ -72,6 +75,8 @@ class PainelLinhaDoTempo extends JPanel {
     }
 
     @Override
+    // Desenha o Gantt: régua de tempo em cima e uma faixa por CPU, juntando
+    // instantes seguidos do mesmo processo em um só bloco colorido.
     protected void paintComponent(Graphics g0) {
         super.paintComponent(g0);
         Graphics2D g = (Graphics2D) g0;

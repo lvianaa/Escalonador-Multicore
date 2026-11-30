@@ -5,7 +5,13 @@ import java.util.List;
 import br.com.unicuritiba.escalonador.Nucleo;
 import br.com.unicuritiba.escalonador.Processo;
 
-/** Contrato de uma estratégia de escalonamento. */
+/**
+ * Contrato de uma estratégia de escalonamento.
+ *
+ * EXPLICAÇÃO: é uma "interface": diz quais métodos toda estratégia precisa ter.
+ * O SistemaOperacional só conversa com esta interface, por isso dá para trocar
+ * entre a nossa estratégia, o Round Robin e a prioridade estática na tela.
+ */
 public interface Estrategia {
 
     String nome();

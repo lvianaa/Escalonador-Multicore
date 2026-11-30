@@ -2,10 +2,16 @@ package br.com.unicuritiba.escalonador;
 
 import java.util.List;
 
-/** Indicadores de desempenho calculados a partir do estado do sistema. */
+/**
+ * Indicadores de desempenho calculados a partir do estado do sistema.
+ *
+ * EXPLICAÇÃO: aqui são calculados os números do painel "Indicadores de
+ * desempenho" e da tabela de experimentos. Os tempos (espera, conclusão,
+ * resposta) são médias sobre os processos que já terminaram.
+ */
 public class Metricas {
 
-    // Obrigatórios
+    // Obrigatórios (os indicadores pedidos no item 5 do enunciado)
     public int gerados;
     public int admitidos;
     public int finalizados;
@@ -18,7 +24,7 @@ public class Metricas {
     public int tempoPosGeracao;         // tempo para esvaziar o sistema depois do fim da geração
     public boolean concluida;
 
-    // Complementares
+    // Complementares (usados na análise dos resultados)
     public double respostaMedia;        // (primeira execução - chegada)
     public double esperaAdmissaoMedia;
     public double esperaProntosMedia;
@@ -36,6 +42,7 @@ public class Metricas {
     public double[] esperaPorPrioridade;
     public int[] qtdPorPrioridade;
 
+    // Lê o estado do sistema operacional e calcula todos os indicadores.
     public static Metricas calcular(SistemaOperacional so) {
         Metricas m = new Metricas();
         Configuracao cfg = so.getConfiguracao();
@@ -48,6 +55,8 @@ public class Metricas {
         m.instanteFinal = so.getRelogio();
         m.fimGeracao = cfg.duracao;
         m.concluida = so.isConcluida();
+        // Tempo pós-geração: quanto tempo o sistema levou para terminar tudo
+        // depois que o gerador parou de criar processos.
         m.tempoPosGeracao = Math.max(0, m.instanteFinal - m.fimGeracao);
         m.despachos = so.getDespachos();
         m.preempcoes = so.getPreempcoes();
@@ -55,16 +64,19 @@ public class Metricas {
         m.externaNoFimGeracao = so.getExternaNoFimGeracao();
         m.pendentesNoFimGeracao = so.getPendentesNoFimGeracao();
 
+        // Utilização de cada CPU = tempo em que ficou ocupada / tempo total
         for (int i = 0; i < so.getNucleos().length; i++) {
             m.utilizacao[i] = m.instanteFinal == 0 ? 0
                     : (double) so.getNucleos()[i].getTempoOcupado() / m.instanteFinal;
         }
 
+        // Vetores por prioridade: a posição do vetor é o próprio número da prioridade (1 a 5)
         int nPrio = cfg.prioridadeMax + 1;
         m.conclusaoPorPrioridade = new double[nPrio];
         m.esperaPorPrioridade = new double[nPrio];
         m.qtdPorPrioridade = new int[nPrio];
 
+        // Soma os tempos de cada processo finalizado (depois divide para tirar a média)
         long somaEsp = 0, somaConc = 0, somaResp = 0, somaAdm = 0, somaPr = 0;
         for (Processo p : fin) {
             somaEsp += p.getTempoEspera();
@@ -80,6 +92,7 @@ public class Metricas {
                 m.qtdPorPrioridade[p.prioridade]++;
             }
         }
+        // Médias = soma / quantidade de processos finalizados
         int n = fin.size();
         if (n > 0) {
             m.esperaMedia = (double) somaEsp / n;

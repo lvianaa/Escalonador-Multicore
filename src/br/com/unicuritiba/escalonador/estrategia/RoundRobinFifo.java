@@ -19,6 +19,7 @@ public class RoundRobinFifo implements Estrategia {
 
     @Override
     public Processo selecionar(List<Processo> prontos, Nucleo nucleo, int instante) {
+        // Sempre o primeiro da fila (ordem de chegada na fila de prontos)
         return prontos.isEmpty() ? null : prontos.get(0);
     }
 }

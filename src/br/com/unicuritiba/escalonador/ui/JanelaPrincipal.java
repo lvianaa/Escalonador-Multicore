@@ -48,6 +48,9 @@ import br.com.unicuritiba.escalonador.estrategia.Estrategias;
 import br.com.unicuritiba.escalonador.experimentos.Experimentos;
 
 /** Janela principal: configuração, filas, núcleos, linha do tempo e indicadores. */
+// EXPLICAÇÃO: a janela do simulador. Ela NÃO tem regra de escalonamento:
+// só lê a configuração da tela, cria o SistemaOperacional, chama passo()
+// e mostra o resultado (filas, CPUs, finalizados, indicadores e Gantt).
 public class JanelaPrincipal extends JFrame {
 
     private static final String[] PERFIS = {"light", "moderate", "heavy", "burst"};
@@ -106,6 +109,7 @@ public class JanelaPrincipal extends JFrame {
     private final JPanel painelIndicadores = new JPanel(new GridBagLayout());
     private int finalizadosExibidos = 0;
 
+    // Monta a janela: barra de cima, painel de configuração, centro e indicadores.
     public JanelaPrincipal() {
         super("Escalonador Multicore — Sistemas Computacionais e Segurança (A3)");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -136,6 +140,7 @@ public class JanelaPrincipal extends JFrame {
 
     // ------------------------------------------------------------------ montagem
 
+    // Barra de cima: relógio, situação e botões (Iniciar, Passo +1, Até o fim...).
     private JPanel montarBarraSuperior() {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(Cores.CARTAO);
@@ -167,6 +172,7 @@ public class JanelaPrincipal extends JFrame {
         return p;
     }
 
+    // Painel da esquerda: parâmetros do gerador, limite, estratégia e pesos.
     private JPanel montarConfiguracao() {
         JPanel p = new JPanel(new GridBagLayout());
         p.setBackground(Cores.CARTAO);
@@ -219,6 +225,7 @@ public class JanelaPrincipal extends JFrame {
         return p;
     }
 
+    // Centro: as duas CPUs, as três tabelas (fila externa, prontos e finalizados) e o Gantt.
     private Component montarCentro() {
         // linha das CPUs
         JPanel cpus = new JPanel(new GridLayout(1, paineisNucleo.length, 8, 0));
@@ -267,6 +274,7 @@ public class JanelaPrincipal extends JFrame {
         return split;
     }
 
+    // Painel da direita: indicadores de desempenho.
     private JPanel montarIndicadores() {
         JPanel wrap = new JPanel();
         wrap.setLayout(new BorderLayout());
@@ -347,6 +355,7 @@ public class JanelaPrincipal extends JFrame {
 
     // ------------------------------------------------------------------ ações
 
+    // Lê os campos do painel da esquerda e monta uma Configuracao.
     private Configuracao lerConfiguracao() {
         Configuracao cfg = new Configuracao();
         cfg.perfil = PERFIS[cbPerfil.getSelectedIndex()];
@@ -380,6 +389,7 @@ public class JanelaPrincipal extends JFrame {
         spPesoE.setEnabled(escore);
     }
 
+    // Botão "Aplicar / Reiniciar": cria um sistema novo com a configuração da tela (volta a t = 0).
     private void reiniciar() {
         pausar();
         so = new SistemaOperacional(lerConfiguracao());
@@ -390,6 +400,7 @@ public class JanelaPrincipal extends JFrame {
         atualizarTela();
     }
 
+    // Botão "Iniciar": liga ou pausa a execução automática.
     private void alternarExecucao() {
         if (timer.isRunning()) {
             pausar();
@@ -404,6 +415,7 @@ public class JanelaPrincipal extends JFrame {
         btIniciar.setText("▶ Iniciar");
     }
 
+    // Avança 1 unidade de tempo (botão "Passo +1" e cada tique do "Iniciar").
     private void avancar() {
         if (!so.passo()) {
             pausar();
@@ -411,6 +423,7 @@ public class JanelaPrincipal extends JFrame {
         atualizarTela();
     }
 
+    // Botão "Rodar experimentos": roda os 12 experimentos em segundo plano e mostra a tabela.
     private void rodarExperimentos() {
         pausar();
         Configuracao base = lerConfiguracao();
@@ -460,6 +473,7 @@ public class JanelaPrincipal extends JFrame {
 
     // ------------------------------------------------------------------ atualização
 
+    // Redesenha tudo com o estado atual do sistema (chamado depois de cada passo).
     private void atualizarTela() {
         int t = so.getRelogio();
         lbRelogio.setText("t = " + t);
@@ -531,6 +545,7 @@ public class JanelaPrincipal extends JFrame {
         });
     }
 
+    // Recalcula as métricas e preenche o painel de indicadores.
     private void atualizarIndicadores() {
         Metricas m = Metricas.calcular(so);
         painelIndicadores.removeAll();

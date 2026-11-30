@@ -35,6 +35,11 @@ import br.com.unicuritiba.escalonador.Processo;
  *   3. afinidade: processo que executou por último neste mesmo núcleo;
  *   4. chegada mais antiga;
  *   5. menor número de identificação.
+ *
+ * EXPLICAÇÃO RÁPIDA DA FÓRMULA (com os pesos padrão):
+ *   escore = 3 × nível de prioridade + 1 × tempo que falta − 0,5 × tempo esperando
+ *   Exemplo: P6 em t = 20 -> prioridade 1 (nível 0), falta 1, esperou 0
+ *            escore = 3×0 + 1×1 − 0,5×0 = 1  -> é escolhido antes de quem tem 4, 8, 23...
  */
 public class EscoreAdaptativo implements Estrategia {
 
@@ -49,14 +54,20 @@ public class EscoreAdaptativo implements Estrategia {
         return "Escore Adaptativo";
     }
 
+    // ==================================================================
+    // A FÓRMULA DO ESCORE (o coração da nossa estratégia)
+    // espera = há quanto tempo o processo está parado na fila de prontos
+    // ==================================================================
     @Override
     public double escore(Processo p, int instante) {
-        int espera = Math.max(0, instante - p.getEntradaNaFilaProntos());
-        return cfg.pesoPrioridade * cfg.nivelPrioridade(p.prioridade)
-                + cfg.pesoTempoRestante * p.getRestante()
-                - cfg.pesoEnvelhecimento * espera;
+        int espera = Math.max(0, instante - p.getEntradaNaFilaProntos());   // tempo parado na fila
+        return cfg.pesoPrioridade * cfg.nivelPrioridade(p.prioridade)       // 3 × nível de prioridade
+                + cfg.pesoTempoRestante * p.getRestante()                    // + 1 × tempo que falta
+                - cfg.pesoEnvelhecimento * espera;                           // − 0,5 × espera (envelhecimento)
     }
 
+    // Mesma ideia da fórmula acima, mas para a FILA EXTERNA (quem entra quando abre vaga):
+    // usa o tempo de execução total e a espera desde a chegada.
     /** Escore de um processo que ainda está na fila externa. */
     @Override
     public double escoreAdmissao(Processo p, int instante) {
@@ -67,6 +78,8 @@ public class EscoreAdaptativo implements Estrategia {
                 - cfg.pesoEnvelhecimento * espera;
     }
 
+    // Escolhe quem sai da fila externa: o de menor escore (empate: quem chegou antes).
+    // Se a admissão por escore estiver desligada, pega o primeiro (ordem de chegada).
     @Override
     public Processo selecionarAdmissao(List<Processo> filaExterna, int instante) {
         if (!cfg.admissaoPorEscore) {
@@ -85,6 +98,8 @@ public class EscoreAdaptativo implements Estrategia {
         return melhor;
     }
 
+    // ESCOLHA DO PRÓXIMO PROCESSO: percorre a fila de prontos e fica com o
+    // "melhor" segundo o método compara (menor escore e, se empatar, o desempate).
     @Override
     public Processo selecionar(List<Processo> prontos, Nucleo nucleo, int instante) {
         Processo melhor = null;
@@ -99,17 +114,22 @@ public class EscoreAdaptativo implements Estrategia {
         return melhor;
     }
 
+    // ==================================================================
+    // CRITÉRIO DE SELEÇÃO + DESEMPATE
+    // Retorna negativo se "a" deve vir antes de "b". Cada "if" é um critério;
+    // só passa para o próximo se o anterior empatou.
+    // ==================================================================
     private int compara(Processo a, double ea, Processo b, double eb, Nucleo nucleo) {
-        if (Math.abs(ea - eb) > 1e-9) return Double.compare(ea, eb);
+        if (Math.abs(ea - eb) > 1e-9) return Double.compare(ea, eb);    // 0) menor escore vence
         int c = Integer.compare(cfg.nivelPrioridade(a.prioridade), cfg.nivelPrioridade(b.prioridade));
-        if (c != 0) return c;
+        if (c != 0) return c;                                            // 1) maior prioridade
         c = Integer.compare(a.getRestante(), b.getRestante());
-        if (c != 0) return c;
+        if (c != 0) return c;                                            // 2) menor tempo restante
         boolean afA = a.getUltimoNucleo() == nucleo.indice;
         boolean afB = b.getUltimoNucleo() == nucleo.indice;
-        if (afA != afB) return afA ? -1 : 1;
+        if (afA != afB) return afA ? -1 : 1;                             // 3) já estava nesta CPU (afinidade)
         c = Integer.compare(a.chegada, b.chegada);
-        if (c != 0) return c;
-        return Integer.compare(a.numero, b.numero);
+        if (c != 0) return c;                                            // 4) chegou antes
+        return Integer.compare(a.numero, b.numero);                      // 5) menor número (P3 antes de P7)
     }
 }

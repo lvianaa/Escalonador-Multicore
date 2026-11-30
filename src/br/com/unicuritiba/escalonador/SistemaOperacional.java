@@ -21,17 +21,31 @@ import br.com.unicuritiba.simulador.ProcessGenerator;
  *   5. ao fim da unidade: processo com tempo restante 0 é finalizado e libera o
  *      núcleo; processo que completou o quantum (4) volta para a fila de prontos
  *      e o núcleo é reavaliado no próximo instante.
+ *
+ * EXPLICAÇÃO: esta é a classe central do projeto, o "sistema operacional".
+ * Ela tem o relógio, as filas e as CPUs, e a cada unidade de tempo faz os
+ * passos acima. Quem decide QUAL processo vai para a CPU não é esta classe,
+ * e sim a estratégia (pasta estrategia/). Assim dá para trocar a estratégia
+ * sem mexer aqui.
  */
 public class SistemaOperacional {
 
+    // Quantidade de CPUs. O enunciado pede 2. Trocando só este número, a tela,
+    // o Gantt e a validação se ajustam (testado com 3).
     public static final int NUM_NUCLEOS = 2;
 
     private final Configuracao cfg;
     private final Estrategia estrategia;
     private final ProcessGenerator gerador;
 
-    private int relogio = 0;
+    private int relogio = 0;          // relógio da simulação (instante atual)
 
+    // ---- As estruturas do sistema operacional ----
+    // filaExterna: processos que chegaram, mas ainda não têm vaga (fila de admissão)
+    // filaProntos: processos admitidos esperando uma CPU
+    // nucleos:     as CPUs (CPU 1 e CPU 2)
+    // finalizados: processos que já terminaram
+    // todos:       todos os processos gerados (usado na validação)
     private final List<Processo> filaExterna = new ArrayList<>();
     private final List<Processo> filaProntos = new ArrayList<>();
     private final Nucleo[] nucleos = new Nucleo[NUM_NUCLEOS];
@@ -46,10 +60,17 @@ public class SistemaOperacional {
     private int externaNoFimGeracao = -1;   // fila externa no instante em que a geração termina
     private int pendentesNoFimGeracao = -1; // externa + prontos + em execução nesse instante
 
+    // Log de eventos mostrado na aba "Log de eventos" da tela (guarda os 300 mais recentes).
     private final Deque<String> eventos = new ArrayDeque<>();
     private static final int MAX_EVENTOS = 300;
     private boolean registrarEventos = true;
 
+    // ------------------------------------------------------------------
+    // CONSTRUTOR: monta o sistema antes da simulação começar.
+    // 1) copia a configuração; 2) cria a estratégia escolhida;
+    // 3) cria o GERADOR DO PROFESSOR com os parâmetros da tela;
+    // 4) cria as CPUs; 5) prepara o instante 0.
+    // ------------------------------------------------------------------
     public SistemaOperacional(Configuracao cfg) {
         this.cfg = cfg.clone();
         this.estrategia = Estrategias.criar(this.cfg);
@@ -76,11 +97,17 @@ public class SistemaOperacional {
      * já preparado: chegadas recebidas, admissões feitas e núcleos escalonados
      * (ou seja, as CPUs mostram quem vai executar a próxima unidade).
      */
+    // ==================================================================
+    // PASSO: avança o relógio em 1 unidade de tempo.
+    // É chamado a cada clique em "Passo +1" (e em loop no "Iniciar").
+    // ==================================================================
     public boolean passo() {
+        // Se já acabou tudo, não há o que fazer
         if (isConcluida()) {
             return false;
         }
 
+        // Confere as regras antes de executar (nenhum processo em 2 CPUs etc.)
         verificarInvariantes();
 
         // 4. Execução simultânea de 1 unidade em cada núcleo
@@ -90,16 +117,18 @@ public class SistemaOperacional {
             }
             n.registrarInstante();
         }
+        // Quem não executou neste instante acumula 1 unidade de espera
         for (Processo p : filaProntos) p.esperaProntos++;
         for (Processo p : filaExterna) p.esperaAdmissao++;
 
-        relogio++;
+        relogio++;   // o tempo avança
 
         // 5. Fim da unidade: término ou fim de quantum
         for (Nucleo n : nucleos) {
             Processo p = n.getAtual();
             if (p == null) continue;
             if (p.getRestante() == 0) {
+                // TERMINOU: libera a CPU e vai para os finalizados (abre vaga no sistema)
                 n.liberar();
                 p.estado = Processo.Estado.FINALIZADO;
                 p.conclusao = relogio;
@@ -107,6 +136,8 @@ public class SistemaOperacional {
                 evento(relogio, p.id + " finalizou na " + n.nome
                         + " (conclusão " + p.getTempoConclusao() + ", espera " + p.getTempoEspera() + ")");
             } else if (p.quantumUsado >= Configuracao.QUANTUM) {
+                // FIM DO QUANTUM sem terminar: sai da CPU e volta para a fila de prontos
+                // com o tempo que falta. No próximo instante o escalonador reavalia todos.
                 n.liberar();
                 p.preempcoes++;
                 preempcoes++;
@@ -116,6 +147,7 @@ public class SistemaOperacional {
             }
         }
 
+        // Quando o gerador para de criar processos, guarda quantos ainda estavam pendentes
         if (relogio == cfg.duracao) {
             externaNoFimGeracao = filaExterna.size();
             pendentesNoFimGeracao = filaExterna.size() + getAdmitidosAtivos();
@@ -126,6 +158,11 @@ public class SistemaOperacional {
         return true;
     }
 
+    // ==================================================================
+    // PREPARAR: passos 1, 2 e 3 de cada instante.
+    // 1) recebe as chegadas do gerador; 2) admite quem couber;
+    // 3) escolhe os processos para as CPUs livres e distribui entre elas.
+    // ==================================================================
     /** Passos 1 a 3 do instante t. */
     private void preparar(int t) {
         // 1. Chegadas vindas do gerador do professor
@@ -152,6 +189,7 @@ public class SistemaOperacional {
         //      (balanceamento de carga entre CPU 1 e CPU 2).
         //    Primeiro a estratégia escolhe UM processo distinto para cada núcleo livre;
         //    só depois eles são distribuídos (assim a afinidade vale para todos os escolhidos).
+        // CPUs livres, ordenadas da MENOS usada para a mais usada (empate: CPU 1 primeiro)
         List<Nucleo> livres = new ArrayList<>();
         for (Nucleo n : nucleos) if (n.isLivre()) livres.add(n);
         livres.sort((a, b) -> a.getTempoOcupado() != b.getTempoOcupado()
@@ -159,6 +197,8 @@ public class SistemaOperacional {
                 : Integer.compare(a.indice, b.indice));
         if (livres.isEmpty() || filaProntos.isEmpty()) return;
 
+        // A estratégia escolhe um processo para cada CPU livre, um de cada vez,
+        // sempre o de MENOR escore entre os candidatos que sobraram.
         List<Processo> candidatos = new ArrayList<>(filaProntos);
         List<Processo> escolhidos = new ArrayList<>();
         for (int i = 0; i < livres.size() && !candidatos.isEmpty(); i++) {
@@ -189,6 +229,7 @@ public class SistemaOperacional {
         }
     }
 
+    // Usado pelo botão "Até o fim" e pelos experimentos: chama passo() até acabar.
     /** Executa até o fim (geração encerrada e todos os processos finalizados). */
     public void executarAteOFim() {
         while (passo()) {
@@ -196,6 +237,11 @@ public class SistemaOperacional {
         }
     }
 
+    // ==================================================================
+    // ADMITIR: tira processos da fila externa e coloca na fila de prontos,
+    // enquanto houver vaga (admitidos < limite). Quem escolhe QUAL entra
+    // é a estratégia: na nossa, pelo escore com envelhecimento desde a chegada.
+    // ==================================================================
     private void admitir(int t) {
         while (!filaExterna.isEmpty() && getAdmitidosAtivos() < cfg.limiteAdmitidos) {
             Processo p = estrategia.selecionarAdmissao(filaExterna, t);
@@ -207,6 +253,8 @@ public class SistemaOperacional {
         }
     }
 
+    // Coloca o processo na fila de prontos e anota o instante: é a partir dele
+    // que se conta a espera usada no envelhecimento. O quantum zera.
     private void voltarParaProntos(Processo p, int t) {
         p.estado = Processo.Estado.PRONTO;
         p.entradaNaFilaProntos = t;
@@ -214,6 +262,8 @@ public class SistemaOperacional {
         filaProntos.add(p);
     }
 
+    // DESPACHAR: coloca o processo escolhido na CPU (uma "troca de contexto").
+    // Guarda em qual CPU ele foi (para a afinidade) e a primeira execução (tempo de resposta).
     private void despachar(Processo p, Nucleo n, int t) {
         n.carregar(p);
         p.estado = Processo.Estado.EXECUTANDO;
@@ -225,6 +275,9 @@ public class SistemaOperacional {
     }
 
     /** Garante as regras do enunciado: um processo nunca roda nos dois núcleos ao mesmo tempo. */
+    // Confere 3 regras a cada instante; se alguma quebrar, o programa para com erro:
+    // (1) nenhum processo em duas CPUs; (2) limite de admitidos respeitado;
+    // (3) processo na CPU não pode estar também na fila de prontos.
     private void verificarInvariantes() {
         for (int i = 0; i < nucleos.length; i++) {
             for (int j = i + 1; j < nucleos.length; j++) {
@@ -244,6 +297,7 @@ public class SistemaOperacional {
         }
     }
 
+    // Escreve uma linha no log de eventos (o mais novo fica em cima).
     private void evento(int t, String msg) {
         if (!registrarEventos) return;
         eventos.addFirst("[t=" + t + "] " + msg);
@@ -251,15 +305,20 @@ public class SistemaOperacional {
     }
 
     // ------------------------------------------------------------------ consultas
+    // Métodos que a tela e os indicadores usam para ler o estado do sistema.
 
     public boolean isGeracaoEncerrada() { return relogio >= cfg.duracao; }
 
+    // A simulação termina quando o gerador parou E não sobrou nenhum processo
+    // na fila externa, na fila de prontos ou nas CPUs.
     public boolean isConcluida() {
         if (!isGeracaoEncerrada() || !filaExterna.isEmpty() || !filaProntos.isEmpty()) return false;
         for (Nucleo n : nucleos) if (!n.isLivre()) return false;
         return true;
     }
 
+    // Quantos processos estão DENTRO do sistema: fila de prontos + CPUs ocupadas.
+    // É este número que é comparado com o limite de admitidos.
     public int getAdmitidosAtivos() {
         int ativos = filaProntos.size();
         for (Nucleo n : nucleos) if (!n.isLivre()) ativos++;
