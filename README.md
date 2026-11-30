@@ -8,7 +8,6 @@ Simulador de gerenciamento e escalonamento de processos em um sistema operaciona
 - Estratégia própria: **Escore Adaptativo** (prioridade + tempo restante + envelhecimento), documentada em [`docs/ESTRATEGIA.md`](docs/ESTRATEGIA.md).
 - Interface gráfica (Swing) com filas, CPUs, finalizados, relógio, indicadores e linha do tempo (Gantt) de cada núcleo.
 - Modo experimentos: roda os 4 cenários (baixa, moderada, alta e picos) com a mesma semente e grava os resultados.
-- Roteiro da apresentação e onde alterar cada coisa: [`docs/APRESENTACAO.md`](docs/APRESENTACAO.md).
 
 ![Interface](docs/img/02-alta-t300.png)
 
@@ -71,7 +70,6 @@ src/br/com/unicuritiba/
     │   └── Rastro.java                  rastro instante a instante
     └── ui/                              interface Swing (janela, CPU, Gantt)
 docs/ESTRATEGIA.md                       documentação da estratégia + análise
-docs/APRESENTACAO.md                     roteiro da apresentação + guia de alterações rápidas
 docs/img/                                capturas de tela
 resultados/                              resultados.csv, resultados.md, rastros
 ```
