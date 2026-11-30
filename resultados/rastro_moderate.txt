@@ -1,0 +1,65 @@
+Rastro da simulação — perfil moderate, semente 20261107, limite 10, quantum 4, estratégia Escore Adaptativo
+Cada linha mostra o que cada CPU executa no intervalo [t, t+1).
+
+    t | CPU 1            | CPU 2            | fila de prontos                          | fila externa
+--------------------------------------------------------------------------------------------------------------
+    0 | P1 r=6 q=0       | (ociosa)         |                                          | 0 aguardando
+    1 | P1 r=5 q=1       | (ociosa)         |                                          | 0 aguardando
+    2 | P1 r=4 q=2       | P2 r=6 q=0       |                                          | 0 aguardando
+    3 | P1 r=3 q=3       | P2 r=5 q=1       |                                          | 0 aguardando
+    4 | P1 r=2 q=0       | P2 r=4 q=2       |                                          | 0 aguardando
+    5 | P1 r=1 q=1       | P2 r=3 q=3       |                                          | 0 aguardando
+    6 | P3 r=10 q=0      | P2 r=2 q=0       |                                          | 0 aguardando
+    7 | P3 r=9 q=1       | P2 r=1 q=1       |                                          | 0 aguardando
+    8 | P3 r=8 q=2       | P4 r=2 q=0       |                                          | 0 aguardando
+    9 | P3 r=7 q=3       | P4 r=1 q=1       |                                          | 0 aguardando
+   10 | P3 r=6 q=0       | (ociosa)         |                                          | 0 aguardando
+   11 | P3 r=5 q=1       | (ociosa)         |                                          | 0 aguardando
+   12 | P3 r=4 q=2       | P5 r=9 q=0       |                                          | 0 aguardando
+   13 | P3 r=3 q=3       | P5 r=8 q=1       |                                          | 0 aguardando
+   14 | P3 r=2 q=0       | P5 r=7 q=2       |                                          | 0 aguardando
+   15 | P3 r=1 q=1       | P5 r=6 q=3       | P6                                       | 0 aguardando
+   16 | P6 r=5 q=0       | P5 r=5 q=0       |                                          | 0 aguardando
+   17 | P6 r=4 q=1       | P5 r=4 q=1       |                                          | 0 aguardando
+   18 | P6 r=3 q=2       | P5 r=3 q=2       | P7                                       | 0 aguardando
+   19 | P6 r=2 q=3       | P5 r=2 q=3       | P7                                       | 0 aguardando
+   20 | P6 r=1 q=0       | P5 r=1 q=0       | P7 P8                                    | 0 aguardando
+   21 | P8 r=11 q=0      | P7 r=6 q=0       |                                          | 0 aguardando
+   22 | P8 r=10 q=1      | P7 r=5 q=1       |                                          | 0 aguardando
+   23 | P8 r=9 q=2       | P7 r=4 q=2       |                                          | 0 aguardando
+   24 | P8 r=8 q=3       | P7 r=3 q=3       | P9                                       | 0 aguardando
+   25 | P9 r=7 q=0       | P7 r=2 q=0       | P8                                       | 0 aguardando
+   26 | P9 r=6 q=1       | P7 r=1 q=1       | P8                                       | 0 aguardando
+   27 | P9 r=5 q=2       | P10 r=3 q=0      | P8                                       | 0 aguardando
+   28 | P9 r=4 q=3       | P10 r=2 q=1      | P8                                       | 0 aguardando
+   29 | P9 r=3 q=0       | P10 r=1 q=2      | P8                                       | 0 aguardando
+   30 | P9 r=2 q=1       | P11 r=8 q=0      | P8                                       | 0 aguardando
+   31 | P9 r=1 q=2       | P11 r=7 q=1      | P8                                       | 0 aguardando
+   32 | P12 r=10 q=0     | P11 r=6 q=2      | P8                                       | 0 aguardando
+   33 | P12 r=9 q=1      | P11 r=5 q=3      | P8                                       | 0 aguardando
+   34 | P12 r=8 q=2      | P11 r=4 q=0      | P8                                       | 0 aguardando
+   35 | P12 r=7 q=3      | P11 r=3 q=1      | P8                                       | 0 aguardando
+   36 | P13 r=4 q=0      | P11 r=2 q=2      | P8 P12                                   | 0 aguardando
+   37 | P13 r=3 q=1      | P11 r=1 q=3      | P8 P12                                   | 0 aguardando
+   38 | P13 r=2 q=2      | P12 r=6 q=0      | P8                                       | 0 aguardando
+   39 | P13 r=1 q=3      | P12 r=5 q=1      | P8 P14                                   | 0 aguardando
+   40 | P8 r=7 q=0       | P12 r=4 q=2      | P14                                      | 0 aguardando
+   41 | P8 r=6 q=1       | P12 r=3 q=3      | P14                                      | 0 aguardando
+   42 | P8 r=5 q=2       | P12 r=2 q=0      | P14                                      | 0 aguardando
+   43 | P8 r=4 q=3       | P12 r=1 q=1      | P14 P15                                  | 0 aguardando
+   44 | P8 r=3 q=0       | P15 r=6 q=0      | P14                                      | 0 aguardando
+   45 | P8 r=2 q=1       | P15 r=5 q=1      | P14                                      | 0 aguardando
+   46 | P8 r=1 q=2       | P15 r=4 q=2      | P14 P16                                  | 0 aguardando
+   47 | P14 r=10 q=0     | P15 r=3 q=3      | P16                                      | 0 aguardando
+   48 | P14 r=9 q=1      | P15 r=2 q=0      | P16 P17                                  | 0 aguardando
+   49 | P14 r=8 q=2      | P15 r=1 q=1      | P16 P17                                  | 0 aguardando
+   50 | P14 r=7 q=3      | P17 r=4 q=0      | P16                                      | 0 aguardando
+   51 | P14 r=6 q=0      | P17 r=3 q=1      | P16                                      | 0 aguardando
+   52 | P14 r=5 q=1      | P17 r=2 q=2      | P16 P18                                  | 0 aguardando
+   53 | P14 r=4 q=2      | P17 r=1 q=3      | P16 P18                                  | 0 aguardando
+   54 | P14 r=3 q=3      | P16 r=9 q=0      | P18                                      | 0 aguardando
+   55 | P19 r=10 q=0     | P16 r=8 q=1      | P18 P14                                  | 0 aguardando
+   56 | P19 r=9 q=1      | P16 r=7 q=2      | P18 P14                                  | 0 aguardando
+   57 | P19 r=8 q=2      | P16 r=6 q=3      | P18 P14                                  | 0 aguardando
+   58 | P19 r=7 q=3      | P14 r=2 q=0      | P18 P16 P20                              | 0 aguardando
+   59 | P19 r=6 q=0      | P14 r=1 q=1      | P18 P16 P20                              | 0 aguardando

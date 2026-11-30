@@ -1,0 +1,13 @@
+cenario,perfil,estrategia,gerados,admitidos,finalizados,aguardando_admissao_fim,espera_media,conclusao_media,resposta_media,espera_admissao_media,espera_prontos_media,espera_maxima,conclusao_maxima,utilizacao_cpu1,utilizacao_cpu2,fim_geracao,instante_final,tempo_pos_geracao,trocas_contexto,preempcoes,max_fila_externa,externa_fim_geracao,pendentes_fim_geracao,conclusao_prio1,conclusao_prio2,conclusao_prio3,conclusao_prio4,conclusao_prio5
+Baixa demanda,light,Escore Adaptativo,145,145,145,0,0.01,7.24,0.01,0.00,0.01,1,12,0.52,0.52,1000,1001,1,310,165,0,0,2,6.98,7.06,7.61,7.14,7.43
+Baixa demanda,light,Round Robin (base),145,145,145,0,0.01,7.24,0.01,0.00,0.01,1,12,0.52,0.52,1000,1001,1,310,165,0,0,2,6.98,7.06,7.61,7.14,7.43
+Baixa demanda,light,Prioridade estática (base),145,145,145,0,0.01,7.24,0.01,0.00,0.01,1,12,0.52,0.52,1000,1001,1,310,165,0,0,2,6.98,7.06,7.61,7.14,7.43
+Demanda moderada,moderate,Escore Adaptativo,335,335,335,0,87.17,94.08,76.85,61.84,25.33,210,222,1.00,1.00,1000,1161,161,690,355,37,35,44,59.44,84.37,97.06,106.09,126.82
+Demanda moderada,moderate,Round Robin (base),335,335,335,0,94.39,101.30,81.21,68.47,25.92,168,178,1.00,1.00,1000,1160,160,690,355,40,39,49,90.81,108.40,105.86,100.66,101.79
+Demanda moderada,moderate,Prioridade estática (base),335,335,335,0,94.14,101.05,81.05,68.22,25.92,367,372,1.00,1.00,1000,1162,162,690,355,40,39,49,65.86,83.63,78.73,77.82,210.74
+Alta demanda,heavy,Escore Adaptativo,670,670,670,0,670.69,677.69,659.37,643.07,27.62,1374,1386,1.00,1.00,1000,2347,1347,1389,719,368,368,377,613.53,678.30,638.89,688.60,773.58
+Alta demanda,heavy,Round Robin (base),670,670,670,0,681.82,688.81,667.53,654.08,27.73,1347,1356,1.00,1.00,1000,2346,1346,1389,719,374,374,384,668.44,713.41,652.97,677.04,737.05
+Alta demanda,heavy,Prioridade estática (base),670,670,670,0,681.79,688.79,667.43,654.08,27.72,1376,1388,1.00,1.00,1000,2345,1345,1389,719,374,373,383,641.01,686.33,625.48,650.19,845.83
+Picos de demanda,burst,Escore Adaptativo,387,387,387,0,174.06,180.99,162.96,147.20,26.86,393,404,1.00,0.99,1000,1346,346,800,413,89,87,96,134.84,170.68,178.17,205.68,219.88
+Picos de demanda,burst,Round Robin (base),387,387,387,0,182.61,189.55,168.73,155.50,27.11,354,363,1.00,1.00,1000,1346,346,800,413,92,91,101,174.04,198.14,189.45,196.68,191.96
+Picos de demanda,burst,Prioridade estática (base),387,387,387,0,181.83,188.77,167.92,154.92,26.91,490,501,1.00,1.00,1000,1344,344,800,413,93,90,100,146.67,171.80,162.42,170.46,304.90
