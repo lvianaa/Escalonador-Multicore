@@ -1,5 +1,8 @@
 # Escalonador Multicore — Atividade A3
 
+**Equipe:** Lucas Viana e Kaue Pacheco  
+**Disciplina:** Sistemas Computacionais e Segurança — Atividade A3
+
 Simulador de gerenciamento e escalonamento de processos em um sistema operacional com **dois núcleos (CPU 1 e CPU 2)**, integrado ao gerador de processos do professor ([palma1607/java-simulador-processo](https://github.com/palma1607/java-simulador-processo)).
 
 - Estratégia própria: **Escore Adaptativo** (prioridade + tempo restante + envelhecimento), documentada em [`docs/ESTRATEGIA.md`](docs/ESTRATEGIA.md).
