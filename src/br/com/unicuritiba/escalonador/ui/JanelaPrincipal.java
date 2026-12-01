@@ -69,7 +69,7 @@ public class JanelaPrincipal extends JFrame {
     private final JSpinner spExecMax = new JSpinner(new SpinnerNumberModel(12, 1, 1000, 1));
     private final JSpinner spPrioMin = new JSpinner(new SpinnerNumberModel(1, 0, 100, 1));
     private final JSpinner spPrioMax = new JSpinner(new SpinnerNumberModel(5, 0, 100, 1));
-    private final JSpinner spLimite = new JSpinner(new SpinnerNumberModel(10, 2, 10000, 1));
+    private final JSpinner spLimite = new JSpinner(new SpinnerNumberModel(20, 2, 10000, 1));
     private final JComboBox<String> cbEstrategia = new JComboBox<>(Estrategias.NOMES);
     private final JCheckBox ckPrioridade1 = new JCheckBox("Prioridade 1 = mais alta", true);
     private final JCheckBox ckAdmissao = new JCheckBox("Admissão por escore", true);
